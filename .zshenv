@@ -3,3 +3,6 @@ export PATH=/opt/homebrew/opt/coreutils/libexec/gnubin:$HOME/.nodebrew/current/b
 . "$HOME/.cargo/env"
 
 source $DOTFILES_DIR/private/secret_keys.sh
+
+# Vite+ bin (https://viteplus.dev)
+. "$HOME/.vite-plus/env"

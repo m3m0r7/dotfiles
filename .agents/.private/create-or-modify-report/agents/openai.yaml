@@ -1,0 +1,4 @@
+interface:
+  display_name: "調査レポート作成・更新"
+  short_description: "調査結果を図表中心の HTML・Markdown レポートにまとめ、既存内容も更新する"
+  default_prompt: "$create-or-modify-report を使い、閲覧操作で調査して図表中心の HTML / Markdown レポートを作成・更新し、未確認事項と確認方法は別途伝えてください。"

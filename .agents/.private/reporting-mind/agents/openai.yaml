@@ -1,4 +1,4 @@
 interface:
   display_name: "Reporting Mind"
-  short_description: "Structure decision-ready technical reports"
-  default_prompt: "Use $reporting-mind to turn these findings into a concise, decision-ready report."
+  short_description: "Structure investigation reports, files, and progress updates"
+  default_prompt: "Use $reporting-mind to create or update a concise report; for investigation files, use tables and diagrams and communicate unverified items and verification steps separately."

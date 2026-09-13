@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="{{LANG}}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
+  <title>{{TITLE}}</title>
+  <style>
+    :root { color-scheme: light; --ink: #192a33; --muted: #52636b; --accent: #00695e; --line: #d6dedc; --paper: #fff; --wash: #f1f5f3; }
+    * { box-sizing: border-box; }
+    body { margin: 0; color: var(--ink); background: var(--wash); font: 16px/1.8 system-ui, -apple-system, "Hiragino Kaku Gothic ProN", "Yu Gothic", sans-serif; overflow-wrap: anywhere; }
+    a { color: var(--accent); text-underline-offset: .18em; }
+    a:focus-visible { outline: 3px solid var(--accent); outline-offset: 4px; }
+    .skip { position: absolute; top: -5rem; left: 1rem; padding: .5rem 1rem; background: var(--paper); }
+    .skip:focus { top: .5rem; }
+    .sheet { max-width: 1080px; margin: 2.5rem auto; padding: clamp(1.25rem, 5vw, 4rem); background: var(--paper); border-top: 6px solid var(--accent); }
+    header { border-bottom: 1px solid var(--line); padding-bottom: 1.5rem; }
+    h1, h2, h3 { line-height: 1.4; letter-spacing: .01em; }
+    h1 { margin: 0 0 1rem; font-size: clamp(1.6rem, 4vw, 2.35rem); }
+    h2 { margin-top: 2.4rem; font-size: 1.3rem; }
+    h3 { font-size: 1.05rem; }
+    p { margin: .8rem 0; }
+    .lead { font-size: 1.15rem; font-weight: 600; max-width: 52em; }
+    .meta, .note { color: var(--muted); font-size: .9rem; }
+    nav { display: flex; flex-wrap: wrap; gap: .5rem 1.25rem; margin-top: 1rem; font-size: .9rem; }
+    main { min-width: 0; }
+    .table-wrap, .diagram { max-width: 100%; overflow-x: auto; margin: 1rem 0; }
+    .table-wrap:focus-visible, .diagram:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+    table { border-collapse: collapse; width: 100%; font-size: .92rem; }
+    caption { text-align: left; color: var(--muted); margin-bottom: .5rem; }
+    th, td { text-align: left; vertical-align: top; padding: .7rem .85rem; border-bottom: 1px solid var(--line); }
+    th { background: var(--wash); font-weight: 650; }
+    .status { display: inline-block; border: 1px solid currentColor; border-radius: .25rem; padding: 0 .45rem; font-size: .85rem; white-space: nowrap; }
+    .confirmed { color: #006454; }
+    .unverified { color: #855100; }
+    .inferred { color: #594499; }
+    .proposed { color: #27598a; }
+    ul, ol { padding-left: 1.4rem; }
+    li + li { margin-top: .35rem; }
+    pre { padding: 1rem; background: var(--wash); overflow-x: auto; font-size: .85rem; }
+    code { font-family: ui-monospace, monospace; }
+    :not(pre) > code { background: var(--wash); padding: .1rem .3rem; }
+    blockquote { margin: 1rem 0; padding-left: 1rem; border-left: 3px solid var(--line); }
+    img, svg { max-width: 100%; height: auto; }
+    footer { margin-top: 2.5rem; padding-top: 1rem; border-top: 1px solid var(--line); color: var(--muted); font-size: .85rem; }
+    @media (max-width: 600px) { .sheet { margin: 0; } th, td { padding: .55rem .65rem; } }
+    @media print {
+      @page { size: A4; margin: 16mm; }
+      body { background: #fff; font-size: 10pt; }
+      .sheet { max-width: none; margin: 0; padding: 0; border: 0; }
+      .skip { display: none; }
+      h1 { font-size: 20pt; } h2 { font-size: 14pt; }
+      h2 { margin-top: 1.25rem; }
+      p { margin: .55rem 0; }
+      th, td { padding: .4rem .6rem; }
+      footer { margin-top: 1rem; }
+      :focus, :focus-visible { outline: none !important; }
+      h1, h2, h3, caption { break-after: avoid; }
+      tr, img, svg { break-inside: avoid; }
+      thead { display: table-header-group; }
+      .table-wrap, .diagram { overflow: visible; }
+      pre { white-space: pre-wrap; overflow-wrap: anywhere; }
+      a { color: inherit; }
+    }
+  </style>
+</head>
+<body>
+  <a class="skip" href="#main">{{SKIP_LABEL}}</a>
+  <div class="sheet">
+    <header>
+      <h1>{{TITLE}}</h1>
+      <p class="lead">{{CONCLUSION}}</p>
+      <p class="meta">{{METADATA}}</p>
+      <nav aria-label="{{NAV_LABEL}}">{{NAV_HTML}}</nav>
+    </header>
+    <main id="main" tabindex="-1">{{BODY_HTML}}</main>
+    <footer>{{FOOTER}}</footer>
+  </div>
+</body>
+</html>

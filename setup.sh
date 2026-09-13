@@ -30,6 +30,9 @@ bash "$DOTFILES_DIR/scripts/sync-agent-skills.sh"
 # Update brew
 brew tap homebrew/cask
 brew tap homebrew/cask-fonts
+brew tap atlassian/homebrew-acli
+
+curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh
 
 # Install brew packages
 brew bundle
@@ -41,7 +44,7 @@ curl -fLo ~/.local/share/nvim/site/autoload/plug.vim --create-dirs \
 ln -nsf $DOTFILES_DIR/.procs.toml $HOME/.procs.toml
 ln -nsf $DOTFILES_DIR/.zshrc $HOME/.zshrc
 ln -nsf $DOTFILES_DIR/.vimrc $HOME/.config/nvim/init.vim
-mkdir -p $HOME/.config/git/ignore && ln -nsf $DOTFILES_DIR/.gitignore_global $HOME/.config/git/ignore
+mkdir -p $HOME/.config/git/ignore && ln -nsf $DOTFILES_DIR/.gitignore_global $HOME/.config/git/ignore/.gitignore_global
 ln -nsf $DOTFILES_DIR/.fdignore $HOME/.fdignore
 ln -nsf $DOTFILES_DIR/.original-scripts $HOME/.original-scripts
 ln -nsf $DOTFILES_DIR/webpack.config.js $HOME/webpack.config.js
