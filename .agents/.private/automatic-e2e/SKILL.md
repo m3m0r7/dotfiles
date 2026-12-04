@@ -65,9 +65,9 @@ bash "${E2E_SKILL_DIR}/scripts/ab.sh" --session "${E2E_SESSION_PREFIX}-normal" o
 
 ## Verify and record
 
-操作後に UI、API response、DB record、履歴、集計、cookie、localStorage、sessionStorage のうち関係する実体を突合する。
-件数だけでなく値の中身を確認する。
-scenario の成否を示す screenshot を `EVIDENCE_DIR` に保存し、file 名に scenario、language、result を含める。
+操作後、主張する仕組みを通した入力と、画面・API・DB・履歴・集計・ブラウザ保存領域のうち関係する値を突合する。件数だけでなく内容も確認する。
+同じ処理を使う別の入口を探し、対象範囲なら確認する。直接の証拠がない主張は合格にしない。
+主張ごとに入力、期待値、実測値と関係する証跡を対応付ける。場面の成否を示すスクリーンショットを `EVIDENCE_DIR` に保存し、ファイル名に場面・言語・結果を含める。
 
 完了時と中断時に実行する。
 

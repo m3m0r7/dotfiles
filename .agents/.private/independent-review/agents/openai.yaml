@@ -1,0 +1,4 @@
+interface:
+  display_name: "独立レビュー"
+  short_description: "成果物を現行の依頼・正本・根拠に照合し、独立に判定"
+  default_prompt: "$independent-review を使い、対象成果物と現行の依頼・正本・根拠を独立に照合してください。"
