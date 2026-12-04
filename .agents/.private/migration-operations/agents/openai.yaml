@@ -1,0 +1,4 @@
+interface:
+  display_name: "移行運用"
+  short_description: "稼働環境の移行に向けて対象、復元、切替、再実行条件を確認"
+  default_prompt: "$migration-operations を使い、リポジトリの運用手順に沿って移行計画と検証条件を確認してください。"
