@@ -10,6 +10,17 @@ MAX_SKILL_LINES=120
 MAX_SKILL_CHARS=4000
 MAX_DESCRIPTION_CHARS=300
 
+if ! command -v iconv >/dev/null 2>&1; then
+  printf 'UTF-8 の文字数検査に iconv が必要です。\n' >&2
+  exit 1
+fi
+
+utf8_char_count() {
+  local byte_count
+  byte_count="$(iconv -f UTF-8 -t UTF-32LE | wc -c)" || return 1
+  printf '%d' "$((byte_count / 4))"
+}
+
 if [[ ! -d "$SOURCE_ROOT" ]] || [[ -L "$SOURCE_ROOT" ]]; then
   printf 'skill source が通常 directory ではありません: %s\n' "$SOURCE_ROOT" >&2
   exit 1
@@ -48,7 +59,8 @@ while IFS= read -r skill_directory; do
     exit 1
   fi
 
-  if [[ -z "$description" ]] || (( ${#description} > MAX_DESCRIPTION_CHARS )); then
+  description_chars="$(printf '%s' "$description" | utf8_char_count)"
+  if [[ -z "$description" ]] || (( description_chars > MAX_DESCRIPTION_CHARS )); then
     printf 'description が空、または %d 文字を超えています: %s\n' "$MAX_DESCRIPTION_CHARS" "$skill_file" >&2
     exit 1
   fi
@@ -61,7 +73,8 @@ while IFS= read -r skill_directory; do
   short_description="$(sed -n 's/^  short_description: "\(.*\)"$/\1/p' "$metadata_file")"
   default_prompt="$(sed -n 's/^  default_prompt: "\(.*\)"$/\1/p' "$metadata_file")"
 
-  if ((${#short_description} < 25 || ${#short_description} > 64)); then
+  short_description_chars="$(printf '%s' "$short_description" | utf8_char_count)"
+  if ((short_description_chars < 25 || short_description_chars > 64)); then
     printf 'short_description は 25〜64 文字にしてください: %s\n' "$metadata_file" >&2
     exit 1
   fi
@@ -87,7 +100,7 @@ while IFS= read -r skill_directory; do
     exit 1
   fi
 
-  char_count="$(wc -m <"$skill_file" | tr -d ' ')"
+  char_count="$(utf8_char_count <"$skill_file")"
   if ((char_count > MAX_SKILL_CHARS)); then
     printf 'SKILL.md が %d 文字を超えています (%d): %s\n' "$MAX_SKILL_CHARS" "$char_count" "$skill_file" >&2
     exit 1
@@ -114,6 +127,31 @@ done < <(find "$TARGET_ROOT" -mindepth 1 -maxdepth 1 -type d -print | sort)
 while IFS= read -r shell_script; do
   bash -n "$shell_script"
 done < <(find "$SOURCE_ROOT" -type f -name '*.sh' -print | sort)
+
+# 公開前の文字列検査。値を CI ログに再表示しない。
+if ! command -v rg >/dev/null 2>&1; then
+  printf '公開文字列の検査に rg が必要です。\n' >&2
+  exit 1
+fi
+
+set +e
+sensitive_files="$(rg --hidden --no-ignore -l -P \
+  -e '/(Users|home)/[^/[:space:]]+/' \
+  -e '(?i)\b(?:ghp_[a-z0-9]{20,}|sk-[a-z0-9_-]{20,}|AKIA[0-9A-Z]{16})\b' \
+  -e '-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----' \
+  -e '(?i)\b[A-Z0-9._%+-]+@(?!example\.(?:com|org|net)\b)[A-Z0-9.-]+\.[A-Z]{2,}\b' \
+  "$SOURCE_ROOT")"
+scan_status=$?
+set -e
+
+if ((scan_status > 1)); then
+  printf '公開文字列の検査に失敗しました。\n' >&2
+  exit 1
+fi
+if ((scan_status == 0)); then
+  printf '公開できない可能性がある内容を含むファイル:\n%s\n' "$sensitive_files" >&2
+  exit 1
+fi
 
 printf 'skills=%d total_skill_lines=%d total_skill_chars=%d max_skill_lines=%d max_skill_chars=%d\n' \
   "$SKILL_COUNT" "$TOTAL_LINES" "$TOTAL_CHARS" "$MAX_SKILL_LINES" "$MAX_SKILL_CHARS"

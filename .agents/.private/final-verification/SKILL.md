@@ -10,9 +10,9 @@ description: Commit、push、PR 作成や更新、merge の直前、または明
 ## 1. 確認元
 
 - 最新の依頼、制約、受け入れ条件。
-- `git status --short`、local diff、必要なら base branch との差分。
+- `git status --short`、作業 worktree のブランチとローカル差分。PR がない場合は必要に応じて基準ブランチとの差分も確認する。
 - 関連 test、lint、typecheck、build、実行手順。
-- PR がある場合は title、body、files、commits、review、comments、CI、linked issue。
+- PR がある場合は実際の base/head、表題、本文、変更ファイル、コミット、レビュー、コメント、CI、関連 Issue を確認し、作業 worktree と対応付ける。
 
 外部情報を取得できない場合は、その範囲を未確認とする。
 
