@@ -1,0 +1,4 @@
+interface:
+  display_name: "文章の書きぶり"
+  short_description: "保存済みの語り口を使い，文章と登壇資料の話の運びを整える"
+  default_prompt: "$writing-style を使い，ユーザーの書きぶりで作成してください。"
