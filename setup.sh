@@ -24,9 +24,6 @@ git clone --recurse-submodules git@github.com:m3m0r7/dotfiles.git $DOTFILES_DIR
 # Move to current directory
 cd "$DOTFILES_DIR"
 
-# Install shared agent skills from the tracked source.
-bash "$DOTFILES_DIR/scripts/sync-agent-skills.sh"
-
 # Update brew
 brew tap homebrew/cask
 brew tap homebrew/cask-fonts
@@ -36,6 +33,25 @@ curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh
 
 # Install brew packages
 brew bundle
+
+# 利用先を先に照合し、衝突時は配布前に停止する。
+python3 "$DOTFILES_DIR/scripts/install-agent-skills.py" \
+  --catalog "$DOTFILES_DIR/.agents/.private" \
+  --target "$HOME/.agents/skills" \
+  --target "$HOME/.claude/skills" \
+  --target "$HOME/.codex/skills" || exit 1
+
+bash "$DOTFILES_DIR/scripts/validate-agent-skills.sh" --source-only || exit 1
+bash "$DOTFILES_DIR/scripts/sync-agent-skills.sh" || exit 1
+bash "$DOTFILES_DIR/scripts/validate-agent-skills.sh" || exit 1
+python3 "$DOTFILES_DIR/scripts/install-agent-skills.py" --apply \
+  --target "$HOME/.agents/skills" \
+  --target "$HOME/.claude/skills" \
+  --target "$HOME/.codex/skills" || exit 1
+python3 "$DOTFILES_DIR/scripts/install-agent-skills.py" --check \
+  --target "$HOME/.agents/skills" \
+  --target "$HOME/.claude/skills" \
+  --target "$HOME/.codex/skills" || exit 1
 
 curl -fLo ~/.local/share/nvim/site/autoload/plug.vim --create-dirs \
     https://raw.githubusercontent.com/junegunn/vim-plug/master/plug.vim
@@ -52,14 +68,12 @@ ln -nsf $DOTFILES_DIR/.tmux.conf $HOME/.tmux.conf
 ln -nsf $DOTFILES_DIR/scripts $HOME/scripts
 ln -nsf $DOTFILES_DIR/.alacritty.toml $HOME/.alacritty.toml
 ln -nsf $DOTFILES_DIR/.zshenv $HOME/.zshenv
-ln -nsf $DOTFILES_DIR/.agents $HOME/.agents
 
 mkdir -p $HOME/.config
 ln -nsf $DOTFILES_DIR/.config/herdr/config.toml $HOME/.config/herdr/config.toml
 
 # Install claude settings
 mkdir -p $HOME/.claude
-ln -nsf "$DOTFILES_DIR/.agents/skills" "$HOME/.claude/skills"
 ln -nsf "$DOTFILES_DIR/AGENTS.md" "$HOME/.claude/CLAUDE.md"
 
 mkdir -p $HOME/.codex
