@@ -9,6 +9,15 @@ TARGET_ROOT="${REPOSITORY_ROOT}/.agents/skills"
 MAX_SKILL_LINES=120
 MAX_SKILL_CHARS=4000
 MAX_DESCRIPTION_CHARS=300
+SOURCE_ONLY=false
+
+if (($# > 1)) || { (($# == 1)) && [[ "$1" != '--source-only' ]]; }; then
+  printf 'usage: %s [--source-only]\n' "$0" >&2
+  exit 1
+fi
+if (($# == 1)); then
+  SOURCE_ONLY=true
+fi
 
 if ! command -v iconv >/dev/null 2>&1; then
   printf 'UTF-8 の文字数検査に iconv が必要です。\n' >&2
@@ -26,7 +35,7 @@ if [[ ! -d "$SOURCE_ROOT" ]] || [[ -L "$SOURCE_ROOT" ]]; then
   exit 1
 fi
 
-if [[ ! -d "$TARGET_ROOT" ]] || [[ -L "$TARGET_ROOT" ]]; then
+if [[ "$SOURCE_ONLY" == false ]] && { [[ ! -d "$TARGET_ROOT" ]] || [[ -L "$TARGET_ROOT" ]]; }; then
   printf 'agent discovery copy が通常 directory ではありません: %s\n' "$TARGET_ROOT" >&2
   exit 1
 fi
@@ -84,14 +93,16 @@ while IFS= read -r skill_directory; do
     exit 1
   fi
 
-  if [[ ! -d "${TARGET_ROOT}/${skill_name}" ]] || [[ -L "${TARGET_ROOT}/${skill_name}" ]]; then
-    printf 'agent discovery copy がありません: %s\n' "$skill_name" >&2
-    exit 1
-  fi
+  if [[ "$SOURCE_ONLY" == false ]]; then
+    if [[ ! -d "${TARGET_ROOT}/${skill_name}" ]] || [[ -L "${TARGET_ROOT}/${skill_name}" ]]; then
+      printf 'agent discovery copy がありません: %s\n' "$skill_name" >&2
+      exit 1
+    fi
 
-  if ! diff -qr "$skill_directory" "${TARGET_ROOT}/${skill_name}" >/dev/null; then
-    printf '共有正本と agent discovery copy が一致しません: %s\n' "$skill_name" >&2
-    exit 1
+    if ! diff -qr "$skill_directory" "${TARGET_ROOT}/${skill_name}" >/dev/null; then
+      printf '共有正本と agent discovery copy が一致しません: %s\n' "$skill_name" >&2
+      exit 1
+    fi
   fi
 
   line_count="$(wc -l <"$skill_file" | tr -d ' ')"
@@ -116,13 +127,15 @@ if ((SKILL_COUNT == 0)); then
   exit 1
 fi
 
-while IFS= read -r target_directory; do
-  target_name="$(basename -- "$target_directory")"
-  if [[ ! -d "${SOURCE_ROOT}/${target_name}" ]]; then
-    printf 'agent discovery copy に stale skill があります: %s\n' "$target_name" >&2
-    exit 1
-  fi
-done < <(find "$TARGET_ROOT" -mindepth 1 -maxdepth 1 -type d -print | sort)
+if [[ "$SOURCE_ONLY" == false ]]; then
+  while IFS= read -r target_entry; do
+    target_name="$(basename -- "$target_entry")"
+    if [[ ! -d "${SOURCE_ROOT}/${target_name}" ]] || [[ ! -d "$target_entry" ]]; then
+      printf 'agent discovery copy に未管理の内容があります: %s\n' "$target_name" >&2
+      exit 1
+    fi
+  done < <(find "$TARGET_ROOT" -mindepth 1 -maxdepth 1 -print | sort)
+fi
 
 while IFS= read -r shell_script; do
   bash -n "$shell_script"

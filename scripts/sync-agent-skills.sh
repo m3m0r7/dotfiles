@@ -51,8 +51,19 @@ if ((SYNCED_COUNT == 0)); then
   exit 1
 fi
 
-# TARGET_ROOT は生成物専用。正本から消えた skill も残さない。
-rsync --archive --delete \
+# 生成先が home から参照される場合に備え、削除対象は事前に停止して確認する。
+deletion_plan="$(rsync --archive --delete --dry-run --itemize-changes \
+  --exclude '.DS_Store' \
+  --exclude '.gitkeep' \
+  "${SOURCE_ROOT}/" "${TARGET_ROOT}/")"
+if printf '%s\n' "$deletion_plan" | grep -q '^\*deleting '; then
+  printf 'agent discovery copy に正本にない内容があります。削除前に確認してください。\n' >&2
+  printf '%s\n' "$deletion_plan" | grep '^\*deleting ' >&2
+  exit 1
+fi
+
+# TARGET_ROOT は生成物専用。削除は自動で行わず、未管理の内容は検証で止める。
+rsync --archive \
   --exclude '.DS_Store' \
   --exclude '.gitkeep' \
   "${SOURCE_ROOT}/" "${TARGET_ROOT}/"
