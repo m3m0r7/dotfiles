@@ -1,4 +1,4 @@
 interface:
   display_name: "独立レビュー"
-  short_description: "成果物を現行の依頼・正本・根拠に照合し、独立に判定"
+  short_description: "成果物と質問候補を依頼・正本・既存許可に照らして独立に反証"
   default_prompt: "$independent-review を使い、対象成果物と現行の依頼・正本・根拠を独立に照合してください。"
