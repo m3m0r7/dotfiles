@@ -1,0 +1,4 @@
+interface:
+  display_name: "スライドの制作"
+  short_description: "制作者の意図から起承転結と各ページの役割を設計し，読める登壇資料を作る"
+  default_prompt: "$slide-authoring を使い，意図と語り口を踏まえて登壇スライドを作成してください。"
