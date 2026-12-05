@@ -130,6 +130,9 @@ fi
 if [[ "$SOURCE_ONLY" == false ]]; then
   while IFS= read -r target_entry; do
     target_name="$(basename -- "$target_entry")"
+    if [[ "$target_name" == '.gitkeep' ]] || [[ "$target_name" == '.DS_Store' ]]; then
+      continue
+    fi
     if [[ ! -d "${SOURCE_ROOT}/${target_name}" ]] || [[ ! -d "$target_entry" ]]; then
       printf 'agent discovery copy に未管理の内容があります: %s\n' "$target_name" >&2
       exit 1

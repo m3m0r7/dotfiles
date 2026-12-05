@@ -33,10 +33,21 @@ class ValidateAgentSkillsTests(unittest.TestCase):
             self.assertEqual(valid.returncode, 0, valid.stderr)
             self.assertFalse((root / ".agents" / "skills").exists())
 
+            generated = root / ".agents" / "skills"
+            shutil.copytree(skill, generated / "quality-mind")
+            (generated / ".gitkeep").touch()
+            (generated / ".DS_Store").touch()
+            full = subprocess.run(["bash", str(script)], capture_output=True, text=True, check=False)
+            self.assertEqual(full.returncode, 0, full.stderr)
+
+            (generated / "unmanaged.txt").write_text("keep")
+            unmanaged = subprocess.run(["bash", str(script)], capture_output=True, text=True, check=False)
+            self.assertNotEqual(unmanaged.returncode, 0)
+            (generated / "unmanaged.txt").unlink()
+
             skill_file.write_text("---\nname: wrong\ndescription: invalid\n---\n")
             invalid = subprocess.run(command, capture_output=True, text=True, check=False)
             self.assertNotEqual(invalid.returncode, 0)
-            self.assertFalse((root / ".agents" / "skills").exists())
 
 
 if __name__ == "__main__":
