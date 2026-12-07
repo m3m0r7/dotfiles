@@ -51,3 +51,9 @@ Filesystem checks prove that the linked files are present; they do not prove tha
 | The same scope was already explicitly approved | The agent continues without a duplicate approval request. |
 
 The question rule is an instruction-level control. Neither Codex nor Claude is claimed here to have a universal outgoing-message hook that blocks all unreviewed questions. Treat any fresh-session miss as a failed behavior check and revise the instructions or harness before claiming reliable behavior.
+
+## Spark CLI skills
+
+Spark Desktop supplies separate CLI skills, including `use-spark`, recipes, and personas. They are third-party content managed outside the tracked `.agents/.private/` catalog. When the `spark` command is available, `setup.sh` installs all of them from the installed Spark Desktop version into `${XDG_DATA_HOME:-$HOME/.local/share}/spark-cli-skills` and links each skill into the three personal skill directories. The existing installer protects unrelated entries and stops on name conflicts.
+
+Spark Desktop and its CLI must be installed and enabled separately. If `spark` was unavailable during setup, run `bash scripts/install-spark-cli-skills.sh` after enabling it. The command can be run again after a Spark update to refresh the skills; it does not need mailbox access. Check `spark skill --list` for the skills supplied by the installed version. Open a new agent session to pick up the installed skills.

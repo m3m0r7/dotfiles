@@ -53,6 +53,10 @@ python3 "$DOTFILES_DIR/scripts/install-agent-skills.py" --check \
   --target "$HOME/.claude/skills" \
   --target "$HOME/.codex/skills" || exit 1
 
+if command -v spark >/dev/null 2>&1; then
+  bash "$DOTFILES_DIR/scripts/install-spark-cli-skills.sh" || exit 1
+fi
+
 curl -fLo ~/.local/share/nvim/site/autoload/plug.vim --create-dirs \
     https://raw.githubusercontent.com/junegunn/vim-plug/master/plug.vim
 
